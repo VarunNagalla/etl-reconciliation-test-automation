@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt ruff
+      - name: Lint
+        run: ruff check .
+      - name: Regression suite (pytest)
+        run: pytest -q
+      - name: Release check v1.0 vs v1.1
+        run: python scripts/run_release_check.py
+      - name: Gate - the correct release must reconcile cleanly
+        run: |
+          python -m recon.etl --target data/gate.db --release v1.0
+          python -m recon.reconcile --target data/gate.db
