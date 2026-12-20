@@ -1,0 +1,16 @@
+[project]
+name = "etl-reconciliation-test-automation"
+version = "0.1.0"
+description = "Source-to-target reconciliation and pytest data-test automation for an ETL (synthetic data)"
+authors = [{ name = "Varun Nagalla" }]
+license = { text = "MIT" }
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

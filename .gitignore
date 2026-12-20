@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Generated locally (python scripts/run_release_check.py)
+data/
+reports/
+
+.env
+*.env
+.DS_Store
+.vscode/
+.idea/
