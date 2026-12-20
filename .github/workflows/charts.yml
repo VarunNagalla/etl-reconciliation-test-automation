@@ -1,0 +1,34 @@
+name: Chart images
+
+# Re-runs the release check and commits the chart images in assets/ used by the README.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/charts.yml"
+      - "recon/**"
+      - "config/**"
+      - "scripts/run_release_check.py"
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python scripts/run_release_check.py
+      - name: Commit images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add assets/*.png
+          git diff --cached --quiet && echo "No chart changes" && exit 0
+          git commit -m "Update chart images in assets/"
+          git push
