@@ -1,0 +1,39 @@
+# Source-to-target mapping (the spec the QA checks are written from — independent of the ETL code).
+source:
+  table: payments
+  key: payment_id
+target:
+  table: fact_payment
+  key: payment_id
+  columns:                       # expected target schema
+    payment_id: INTEGER
+    claim_ref: TEXT
+    provider_npi: TEXT
+    payer_segment: TEXT
+    payment_method: TEXT
+    amount_usd: NUMERIC
+    payment_status: TEXT
+    paid_ts_utc: TEXT
+    paid_date: TEXT
+    remit_note: TEXT
+    load_release: TEXT
+
+# How each target column is expected to be derived from the source.
+mapping:
+  claim_ref:      {from: claim_ref, rule: trim}
+  provider_npi:   {from: provider_npi, rule: copy}
+  payer_segment:  {from: payer_segment, rule: copy}
+  payment_method: {from: payment_method, rule: copy}
+  amount_usd:     {from: amount, rule: round2}
+  payment_status: {from: status_code, rule: lookup, values: {P: Paid, R: Reversed, V: Voided}}
+  paid_ts_utc:    {from: paid_at_utc, rule: copy}
+  paid_date:      {from: paid_at_utc, rule: utc_date}
+  remit_note:     {from: remit_note, rule: blank_to_null}
+
+# Totals that must tie out between source and target.
+aggregates:
+  - {name: total amount, source_expr: "ROUND(SUM(amount), 2)", target_expr: "ROUND(SUM(amount_usd), 2)"}
+  - {name: amount by payer, group_source: payer_segment, group_target: payer_segment,
+     source_expr: "ROUND(SUM(amount), 2)", target_expr: "ROUND(SUM(amount_usd), 2)"}
+  - {name: count by status, group_source: status_code, group_target: payment_status,
+     group_map: {P: Paid, R: Reversed, V: Voided}, source_expr: "COUNT(*)", target_expr: "COUNT(*)"}
